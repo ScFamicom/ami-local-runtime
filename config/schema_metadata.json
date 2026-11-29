@@ -1,0 +1,85 @@
+{
+  "workbook": "pme_financial_master.xlsx",
+  "table": "financial_ledger",
+  "description": "Semantic dictionary of the PME financial master workbook. Directly injectable into a local LLM (Ollama / GGUF Q4_K_M) context to translate business questions into SQL over DuckDB. All money amounts are DECIMAL(18,4) EUR.",
+  "currency": "EUR",
+  "columns": {
+    "tx_id": {
+      "business_definition": "Unique transaction identifier (immutable primary key of the ledger).",
+      "type": "string",
+      "confidentiality": "public",
+      "example_values": ["TX-000001", "TX-100000"]
+    },
+    "date_op": {
+      "business_definition": "Accounting date of the operation (ISO date YYYY-MM-DD).",
+      "type": "date",
+      "confidentiality": "public",
+      "example_values": ["2024-01-15", "2025-12-31"]
+    },
+    "entite_site": {
+      "business_definition": "Legal entity / site code that recorded the sale (e.g. PME-FR-LYO for Lyon France).",
+      "type": "string",
+      "confidentiality": "public",
+      "example_values": ["PME-FR-LYO", "PME-FR-PAR", "PME-BE-BRU"]
+    },
+    "cat_produit": {
+      "business_definition": "Product category of the transaction line.",
+      "type": "string",
+      "confidentiality": "public",
+      "example_values": ["Hardware", "Software Licence", "Services", "Maintenance", "Formation"]
+    },
+    "code_commercial": {
+      "business_definition": "Internal code of the sales representative who signed the deal.",
+      "type": "string",
+      "confidentiality": "restreint",
+      "example_values": ["COM-01", "COM-12"]
+    },
+    "ca_brut_eur": {
+      "business_definition": "Gross revenue (chiffre d'affaires brut) of the transaction, in EUR, before rebate. DECIMAL(18,4).",
+      "type": "decimal(18,4)",
+      "confidentiality": "restreint",
+      "example_values": ["12500.5000", "980.0000"]
+    },
+    "cout_achat_eur": {
+      "business_definition": "Purchase cost (coût d'achat) of the goods sold, in EUR. DECIMAL(18,4). Hidden from Commercial role.",
+      "type": "decimal(18,4)",
+      "confidentiality": "confidentiel_direction",
+      "example_values": ["7300.2500"]
+    },
+    "remise_client_pct": {
+      "business_definition": "Customer rebate granted on the transaction, in percent (0-100). DECIMAL(18,4). Hidden from Commercial role.",
+      "type": "decimal(18,4)",
+      "confidentiality": "confidentiel_direction",
+      "example_values": ["5.0000", "12.5000"]
+    },
+    "marge_nette_eur": {
+      "business_definition": "Net margin of the transaction in EUR = CA net - coût d'achat. DECIMAL(18,4). Hidden from Commercial role.",
+      "type": "decimal(18,4)",
+      "confidentiality": "confidentiel_direction",
+      "example_values": ["2140.7500"]
+    },
+    "salaire_resp_eur": {
+      "business_definition": "Monthly gross salary of the site manager, in EUR. DECIMAL(18,4). Visible ONLY to Direction DAF role.",
+      "type": "decimal(18,4)",
+      "confidentiality": "confidentiel_direction",
+      "example_values": ["4800.0000"]
+    },
+    "statut_reglement": {
+      "business_definition": "Settlement status of the invoice.",
+      "type": "string",
+      "confidentiality": "public",
+      "example_values": ["Regle", "En attente", "En retard", "Contentieux"]
+    }
+  },
+  "rbac_views": {
+    "v_commercial": ["tx_id", "date_op", "entite_site", "cat_produit", "code_commercial", "ca_brut_eur", "statut_reglement"],
+    "v_manager": ["tx_id", "date_op", "entite_site", "cat_produit", "code_commercial", "ca_brut_eur", "cout_achat_eur", "remise_client_pct", "marge_nette_eur", "statut_reglement"],
+    "v_direction_daf": ["tx_id", "date_op", "entite_site", "cat_produit", "code_commercial", "ca_brut_eur", "cout_achat_eur", "remise_client_pct", "marge_nette_eur", "salaire_resp_eur", "statut_reglement"]
+  },
+  "derived_metrics": {
+    "ca_net_eur": "ca_brut_eur * (1 - remise_client_pct / 100)",
+    "marge_brute_eur": "ca_net_eur - cout_achat_eur",
+    "taux_marge_pct": "100 * marge_brute_eur / NULLIF(ca_net_eur, 0)",
+    "margin_alert": "TRUE when taux_marge_pct < 15"
+  }
+}

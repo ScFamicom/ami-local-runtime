@@ -1,0 +1,18 @@
+# ami-local-runtime — pinned runtime dependencies (Python 3.11+)
+# Sovereign stack: zero cloud SDK, zero Windows COM, Linux/Docker compatible.
+
+# Excel reading (Rust binding, read-only, high speed)
+python-calamine>=0.2.0
+# Excel writing for synthetic data generation / archives (pure Python, no COM)
+openpyxl>=3.1.2
+# OLAP analytical engine (in-process, in-memory)
+duckdb>=1.1.0
+# OLTP staging queue (stdlib sqlite3 used in WAL mode; pysqlite3 not required)
+# Streamlit GUI
+streamlit>=1.37.0
+# Benchmark comparison baseline (classic Python pipeline)
+pandas>=2.2.0
+# Tests
+pytest>=8.2.0
+# Optional local LLM client (Ollama HTTP endpoint); app works 100% offline without it
+requests>=2.32.0

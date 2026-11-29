@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Local data (regenerable via src/generate_synthetic_data.py)
+data/
+*.xlsx
+*.db
+*.db-wal
+*.db-shm
+
+# Benchmark output (regenerable)
+benchmarks/RESULTS.md
+
+# Streamlit / OS
+.streamlit/
+.DS_Store
+Thumbs.db
+
+# pytest
+.pytest_cache/

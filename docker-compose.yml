@@ -1,0 +1,34 @@
+# ami-local-runtime — docker-compose (local-only, no unsolicited external exposure)
+#
+# Usage:
+#   docker compose up --build
+#   -> Streamlit UI on http://localhost:8501
+#
+# The ./data directory is bind-mounted so the 100k-row workbook and the SQLite
+# WAL staging queue persist on the host. No cloud service is contacted.
+
+services:
+  ami-local-runtime:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ami-local-runtime:latest
+    container_name: ami-local-runtime
+    # Localhost-only port binding: nothing is exposed to the external network.
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      # Persist generated Excel workbooks, DuckDB files and the SQLite WAL queue.
+      - ./data:/app/data
+      - ./config:/app/config:ro
+    environment:
+      - AMI_DATA_DIR=/app/data
+      # Ollama runs on the host (optional); the app falls back to the
+      # deterministic offline SQL translator if it is unreachable.
+      - AMI_OLLAMA_URL=http://host.docker.internal:11434
+      - AMI_OLLAMA_MODEL=${AMI_OLLAMA_MODEL:-qwen2.5-coder:7b-instruct-q4_K_M}
+    restart: unless-stopped
+    # Sovereignty guard: no external network beyond the local bridge needed.
+    # (Remove the Ollama call entirely and the app still works 100% offline.)
+    stdin_open: false
+    tty: false
