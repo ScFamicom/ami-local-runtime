@@ -43,8 +43,9 @@ Measured on this machine by `benchmarks/run_benchmark.py` on the 100,000-row wor
 | Sovereign (Calamine + DuckDB) | **23.26** | **61.2** | 5 groups, identical keys & counts |
 
 - **2.9× faster, 2.0× less memory** than the classic pipeline — and it *recovers*
-  **103,249,816.47 EUR** of value across **499,778 sanitized cells** that the classic
-  pipeline silently drops to `NaN` (~3% deliberately dirty accounting cells).
+  **103,249,816.47 EUR** of value across **499,778 sanitized cells** (222 unparseable
+  anomalies traced) that the classic pipeline silently drops to `NaN`
+  (~3% deliberately dirty accounting cells).
 - **FinOps:** a local AVX2 workstation amortized over 36 months at ~95 EUR/month
   ≈ **3,420 EUR fixed**, with zero per-query cost and zero data egress — versus variable
   cloud SaaS/API spend plus an unpriceable confidentiality risk.
