@@ -5,20 +5,29 @@ __pycache__/
 .venv/
 venv/
 
+# Secrets / environment files — NEVER commit those
+.env
+.env.*
+!.env.example
+
 # Local data (regenerable via src/generate_synthetic_data.py)
 data/
 *.xlsx
 *.db
 *.db-wal
 *.db-shm
+*.lock
 
 # Benchmark output (regenerable)
 benchmarks/RESULTS.md
 
-# Streamlit / OS
+# Streamlit / OS / IDE
 .streamlit/
 .DS_Store
 Thumbs.db
+.idea/
+.vscode/
+*.log
 
 # pytest
 .pytest_cache/

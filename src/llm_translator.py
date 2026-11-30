@@ -91,7 +91,7 @@ def _fallback_sql(question: str, role: str, allowed_cols: set[str]) -> str:
     view = ROLE_VIEW.get(role, "v_commercial")
     has_margin_cols = {"marge_nette_eur", "cout_achat_eur", "remise_client_pct"} <= allowed_cols
 
-    if any(k in q for k in ("salaire", "salary", "paie", "payroll")):
+    if any(k in q for k in ("salaire", "salaires", "salary", "salaries", "paie", "payroll")):
         # Deliberately targets a hidden column for non-direction roles:
         # returned as-is so execute_safe_query can block it mechanically.
         return f"SELECT tx_id, entite_site, salaire_resp_eur FROM {view}"

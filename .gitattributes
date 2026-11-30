@@ -1,0 +1,8 @@
+# Normalize all text files to LF in the repo and in checkouts
+* text=auto eol=lf
+
+# Binary artifacts stay untouched
+*.xlsx binary
+*.db binary
+*.db-wal binary
+*.db-shm binary
